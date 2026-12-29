@@ -27,7 +27,8 @@ with psycopg.connect(
             source_price,
             fact_price,
             source_freight,
-            fact_freight
+            fact_freight,
+            mismatched_rows
         ) = totals
         if source_rows != fact_rows:
             raise ValueError("Количество позиций не совпадает")
@@ -35,7 +36,10 @@ with psycopg.connect(
             raise ValueError("Итоговая выручка от продаж не совпадает")
         if source_freight != fact_freight:
             raise ValueError("Стоимость доставки не совпадает")
+        if mismatched_rows != 0:
+            raise ValueError(f"Позиции с расхождениями по ключам или полям: {mismatched_rows}")
 print(processed_rows)
 print(f"source_rows={source_rows}, fact_rows={fact_rows}")
 print(f"source_price={source_price}, fact_price={fact_price}")
 print(f"source_freight={source_freight}, fact_freight={fact_freight}")
+print(f"mismatched_rows={mismatched_rows}")
